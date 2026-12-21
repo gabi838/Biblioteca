@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificar data de devolução</title>
+    <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+    <div class="layout">
+
+        <!-- MENU LATERAL -->
+        <aside class="menu-admin" id="menu-lateral-usuario"></aside>
+
+        <!-- CONTEÚDO PRINCIPAL + RODAPÉ -->
+        <div class="conteudo-principal">
+            <main class="container">
+                <header>
+                    <h1>Verifique sua devolução!</h1>
+                    <p>Consulte o prazo de entrega dos seus livros emprestados.</p>
+                </header>
+
+                <div class="pesquisa">
+                    <input type="text" id="pesquisa-devolucao" placeholder="⌕ Pesquise pelo título ou autor...">
+                </div>
+
+                <section class="formulario">
+                    <h2>Dados para consultar a data de devolução</h2>
+
+                    <label>Nome completo</label>
+                    <input type="text" id="dev-nome" readonly>
+
+                    <label>E-mail ou telefone</label>
+                    <input type="text" id="dev-contato" readonly>
+
+                    <label>Livro escolhido</label>
+                    <select id="dev-livro">
+                        <option value="">Todos os meus livros emprestados</option>
+                    </select>
+
+                    <button type="button" id="btn-verificar-dev">Verificar data de devolução</button>
+
+                    <p class="aviso">
+                        As datas exibidas seguem o registro atual da biblioteca.
+                    </p>
+                </section>
+
+                <section class="lista-resultados-painel" id="secao-resultados-devolucao" hidden>
+                    <h3>Meus Empréstimos e Prazos</h3>
+                    <div id="lista-devolucoes-usuario"></div>
+                </section>
+            </main>
+
+            <footer class="rodape">
+                <strong>Biblioteca Municipal de Pará de Minas</strong>
+                <p>Conhecimento, cultura e cidadania.</p>
+            </footer>
+        </div>
+
+    </div>
+
+    <script src="sistema.js"></script>
+    <script>
+      const userLogado = exigirLogin("usuario");
+      renderizarMenuLateral("#menu-lateral-usuario", "dataDevolução.html", false);
+
+      if (userLogado) {
+        document.getElementById("dev-nome").value = userLogado.nome;
+        document.getElementById("dev-contato").value = userLogado.email || userLogado.celular || "";
+      }
+
+      function meusEmprestimos() {
+        return getEmprestimos().filter(e =>
+          e.usuarioLogin.toLowerCase() === userLogado.usuario.toLowerCase() ||
+          e.usuarioNome.toLowerCase() === userLogado.nome.toLowerCase()
+        );
+      }
+
+      function popularSelectEmprestimos() {
+        const sel = document.getElementById("dev-livro");
+        const lista = meusEmprestimos();
+        sel.innerHTML = '<option value="">Todos os meus livros emprestados</option>' +
+          lista.map(e => `<option value="${e.id}">${e.livroTitulo} (${e.status})</option>`).join("");
+      }
+
+      function renderizarDevolucoes() {
+        document.getElementById("secao-resultados-devolucao").hidden = false;
+        const container = document.getElementById("lista-devolucoes-usuario");
+        const filtroTexto = document.getElementById("pesquisa-devolucao").value.trim().toLowerCase();
+        const filtroId = document.getElementById("dev-livro").value;
+
+        const lista = meusEmprestimos().filter(e => {
+          const matchTexto = !filtroTexto ||
+            e.livroTitulo.toLowerCase().includes(filtroTexto) ||
+            e.livroAutor.toLowerCase().includes(filtroTexto);
+          const matchId = !filtroId || e.id === filtroId;
+          return matchTexto && matchId;
+        });
+
+        if (lista.length === 0) {
+          container.innerHTML = '<div class="card-dinamico"><p>Nenhum empréstimo encontrado para os filtros selecionados.</p></div>';
+          return;
+        }
+
+        container.innerHTML = lista.map(e => {
+          const cor = e.status === "Devolvido" ? "badge-verde" : (e.status === "Atrasado" ? "badge-vermelho" : "badge-azul");
+          return `
+            <div class="card-dinamico">
+              <h4>${e.livroTitulo}</h4>
+              <p><strong>Autor:</strong> ${e.livroAutor}</p>
+              <p><strong>Data do empréstimo:</strong> ${formatarDataBR(e.dataEmprestimo)}</p>
+              <p><strong>Data prevista para devolução:</strong> ${formatarDataBR(e.dataPrevistaDevolucao)}</p>
+              ${e.dataDevolucaoReal ? `<p><strong>Devolvido em:</strong> ${formatarDataBR(e.dataDevolucaoReal)}</p>` : ""}
+              <span class="badge-status ${cor}">${e.status}</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("btn-verificar-dev").addEventListener("click", renderizarDevolucoes);
+
+      popularSelectEmprestimos();
+    </script>
+</body>
+</html>

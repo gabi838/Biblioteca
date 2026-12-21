@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de livros - Painel Admin</title>
+    <link rel="icon" href="logomarca.jfif">
+    <link rel="stylesheet" type="text/css" href="estilo03.css">
+</head>
+<body>
+    <aside class="menu-admin" id="menu-lateral-admin"></aside>
+
+    <!-- Conteúdo da página -->
+    <div class="pagina">
+        <div class="usuario">
+            <div class="avatar">
+                <img src="logomarca.jfif" alt="Logo da Biblioteca">
+            </div>
+        </div>
+
+        <h1>Cadastro de livros</h1>
+
+        <div class="painel-grid">
+            <form id="cadastro-livro" novalidate>
+                <fieldset>
+                    <legend>Dados do livro</legend>
+
+                    <label for="nomelivro">Nome do livro:</label>
+                    <input type="text" id="nomelivro" name="nomelivro" required>
+
+                    <label for="idlivro">ID do livro:</label>
+                    <input type="text" id="idlivro" name="idlivro" placeholder="Ex: LIV-016" required>
+
+                    <label for="autor">Autor(a):</label>
+                    <input type="text" id="autor" name="autor" required>
+
+                    <label for="editora">Editora:</label>
+                    <input type="text" id="editora" name="editora">
+
+                    <label for="genero">Gênero do livro:</label>
+                    <input type="text" id="genero" name="genero">
+
+                    <label for="faixaetaria">Faixa etária indicada (anos):</label>
+                    <input type="number" id="faixaetaria" name="faixaetaria" min="0" max="120" placeholder="Ex: 12">
+                </fieldset>
+
+                <button type="submit" id="btn-cadastrar">Cadastrar</button>
+                <p id="mensagem-status" class="mensagem-status" hidden></p>
+            </form>
+
+            <!-- Coluna da direita: exibe todos os livros do acervo unificado -->
+            <aside class="historicos">
+                <div>
+                    <p class="titulo-hist"><strong>Acervo completo da biblioteca:</strong></p>
+                    <div id="lista-livros-cadastrados" class="desc-hist">
+                        Carregando acervo...
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script src="sistema.js"></script>
+    <script>
+        exigirLogin("admin");
+        renderizarMenuLateral("#menu-lateral-admin", "cadastrolivros.html", true);
+
+        const formLivro = document.getElementById("cadastro-livro");
+        const listaContainer = document.getElementById("lista-livros-cadastrados");
+        const mensagemStatus = document.getElementById("mensagem-status");
+
+        function renderizarLivros() {
+            const livros = getLivros();
+
+            if (livros.length === 0) {
+                listaContainer.innerHTML = "Nenhum livro cadastrado ainda.";
+                return;
+            }
+
+            listaContainer.innerHTML = livros.slice().reverse().map(livro => `
+                <div class="item-livro">
+                    <strong>${livro.titulo}</strong> (ID: ${livro.id})<br>
+                    <span>Autor(a): ${livro.autor}</span>
+                    ${livro.genero ? `<br><span>Gênero: ${livro.genero}</span>` : ""}
+                    <br><span class="badge-status ${livro.disponivel ? 'badge-verde' : 'badge-vermelho'}">
+                      ${livro.disponivel ? 'Disponível' : 'Emprestado (' + livro.emprestadoPara + ')'}
+                    </span>
+                </div>
+            `).join("");
+        }
+
+        function mostrarMensagem(texto, erro = false) {
+            mensagemStatus.textContent = texto;
+            mensagemStatus.className = erro ? "mensagem-status erro" : "mensagem-status sucesso";
+            mensagemStatus.hidden = false;
+        }
+
+        formLivro.addEventListener("submit", (e) => {
+            e.preventDefault();
+
+            if (!formLivro.checkValidity()) {
+                formLivro.reportValidity();
+                return;
+            }
+
+            const cores = ["1e3a8a", "0f766e", "7e22ce", "b45309", "be123c", "15803d"];
+            const corAleatoria = cores[Math.floor(Math.random() * cores.length)];
+
+            const novoLivro = {
+                id: document.getElementById("idlivro").value.trim(),
+                titulo: document.getElementById("nomelivro").value.trim(),
+                autor: document.getElementById("autor").value.trim(),
+                editora: document.getElementById("editora").value.trim(),
+                genero: document.getElementById("genero").value.trim(),
+                faixaEtaria: document.getElementById("faixaetaria").value.trim(),
+                cor: corAleatoria,
+                capa: "",
+                disponivel: true,
+                emprestadoPara: ""
+            };
+
+            const livros = getLivros();
+
+            const idJaExiste = livros.some(l => l.id.toLowerCase() === novoLivro.id.toLowerCase());
+            if (idJaExiste) {
+                mostrarMensagem("Já existe um livro cadastrado com esse ID.", true);
+                document.getElementById("idlivro").focus();
+                return;
+            }
+
+            livros.push(novoLivro);
+            saveLivros(livros);
+
+            formLivro.reset();
+            renderizarLivros();
+            mostrarMensagem("Livro cadastrado com sucesso! Já está disponível no catálogo dos usuários.");
+        });
+
+        renderizarLivros();
+    </script>
+</body>
+</html>

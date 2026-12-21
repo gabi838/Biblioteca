@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificar datas de devolução - Painel Admin</title>
+    <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+    <div class="layout">
+        <aside class="menu-admin" id="menu-lateral-admin"></aside>
+
+        <div class="conteudo-principal">
+            <main class="container">
+                <header>
+                    <h1>Verificar datas de devolução</h1>
+                    <p>Acompanhe os prazos de entrega, registre devoluções e visualize o histórico dos usuários.</p>
+                </header>
+
+                <div class="pesquisa">
+                    <input type="text" id="pesquisa-dev-adm" placeholder="⌕ Pesquise pelo ID ou nome do livro...">
+                </div>
+
+                <section class="formulario">
+                    <h2>Filtros para consultar devoluções</h2>
+
+                    <label>ID do livro</label>
+                    <input type="text" id="filtro-dev-id" placeholder="Digite o ID do livro (Ex: LIV-005)...">
+
+                    <label>Nome do livro</label>
+                    <input type="text" id="filtro-dev-livro" placeholder="Digite o nome do livro...">
+
+                    <button type="button" id="btn-filtrar-dev">Verificar datas de devolução</button>
+                </section>
+
+                <section class="lista-resultados-painel">
+                    <h3>Empréstimos e Devoluções</h3>
+                    <div id="lista-devolucoes-admin"></div>
+                </section>
+            </main>
+
+            <footer class="rodape">
+                <strong>Biblioteca Municipal de Pará de Minas</strong>
+                <p>Conhecimento, cultura e cidadania.</p>
+            </footer>
+        </div>
+    </div>
+
+    <script src="sistema.js"></script>
+    <script>
+      exigirLogin("admin");
+      renderizarMenuLateral("#menu-lateral-admin", "dataDevoluçaõ2.html", true);
+
+      function renderizarDevolucoesAdmin() {
+        const qGeral = document.getElementById("pesquisa-dev-adm").value.trim().toLowerCase();
+        const qId = document.getElementById("filtro-dev-id").value.trim().toLowerCase();
+        const qLivro = document.getElementById("filtro-dev-livro").value.trim().toLowerCase();
+
+        const lista = getEmprestimos().filter(e => {
+          const mGeral = !qGeral ||
+            e.livroId.toLowerCase().includes(qGeral) ||
+            e.livroTitulo.toLowerCase().includes(qGeral);
+          const mId = !qId || e.livroId.toLowerCase().includes(qId);
+          const mLivro = !qLivro || e.livroTitulo.toLowerCase().includes(qLivro);
+          return mGeral && mId && mLivro;
+        });
+
+        const container = document.getElementById("lista-devolucoes-admin");
+        if (lista.length === 0) {
+          container.innerHTML = '<div class="card-dinamico"><p>Nenhum registro encontrado.</p></div>';
+          return;
+        }
+
+        container.innerHTML = lista.slice().reverse().map(e => {
+          const cor = e.status === "Devolvido" ? "badge-verde" : (e.status === "Atrasado" ? "badge-vermelho" : "badge-azul");
+          return `
+            <div class="card-dinamico">
+              <h4>${e.livroTitulo} (${e.livroId})</h4>
+              <p><strong>Leitor:</strong> ${e.usuarioNome} (${e.usuarioLogin})</p>
+              <p><strong>Emprestado em:</strong> ${formatarDataBR(e.dataEmprestimo)} | <strong>Devolução prevista:</strong> ${formatarDataBR(e.dataPrevistaDevolucao)}</p>
+              ${e.dataDevolucaoReal ? `<p><strong>Devolvido em:</strong> ${formatarDataBR(e.dataDevolucaoReal)}</p>` : ""}
+              <span class="badge-status ${cor}">${e.status}</span>
+              ${e.status !== "Devolvido" ? `
+                <div>
+                  <button type="button" class="btn-acao-card verde" onclick="confirmarDevolucaoAdmin('${e.id}')">Registrar Devolução</button>
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }).join("");
+      }
+
+      function confirmarDevolucaoAdmin(empId) {
+        const res = registrarDevolucao(empId);
+        if (res.ok) {
+          alert(`Devolução de "${res.emprestimo.livroTitulo}" registrada! O livro voltou a ficar disponível no catálogo.`);
+          renderizarDevolucoesAdmin();
+        }
+      }
+
+      document.getElementById("pesquisa-dev-adm").addEventListener("input", renderizarDevolucoesAdmin);
+      document.getElementById("filtro-dev-id").addEventListener("input", renderizarDevolucoesAdmin);
+      document.getElementById("filtro-dev-livro").addEventListener("input", renderizarDevolucoesAdmin);
+      document.getElementById("btn-filtrar-dev").addEventListener("click", renderizarDevolucoesAdmin);
+
+      renderizarDevolucoesAdmin();
+    </script>
+</body>
+</html>

@@ -1,0 +1,517 @@
+/* ==========================================================================
+1. ESTILOS GLOBAIS (COMUM A TODAS AS PÁGINAS)
+   ========================================================================== */
+
+   * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Georgia, 'Times New Roman', Times, serif;
+  }
+  
+  body {
+    min-height: 100vh;
+    background-color: #c7dcfe;
+    color: #000;
+    position: relative;
+  }
+  
+  /* ==========================================================================
+  2. MENU LATERAL FIXO E RODAPÉ INSTITUCIONAL
+     ========================================================================== */
+  
+  .menu,
+  .menu-admin {
+    width: 250px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    overflow-y: auto;
+    background-color: #7caef9;
+    padding: 38px 22px 42px;
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between; /* Distribui o espaço verticalmente */
+    z-index: 1000;
+  }
+  
+  .menu h1,
+  .menu-admin h2 {
+    font-size: 28px;
+    color: #0f172a;
+    margin-bottom: 16px;
+    text-align: left;
+  }
+  
+  .menu-admin ul {
+    list-style: none;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+  }
+  
+  .menu-admin li {
+    margin: 0;
+  }
+  
+  .menu a,
+  .menu-admin a {
+    display: block;
+    text-decoration: none;
+    color: #1e293b;
+    font-size: 16.5px;
+    font-weight: 500;
+    line-height: 1.4;
+    padding: 13px 15px;
+    border-radius: 8px;
+    margin: 4px 0;
+    transition: 0.2s;
+  }
+  
+  .menu a:hover,
+  .menu-admin a:hover {
+    background-color: #a6c8fc;
+    color: #000;
+  }
+  
+  .menu a.ativo,
+  .menu-admin a.ativo {
+    background-color: #ffffff;
+    color: #1d4ed8;
+    font-weight: bold;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+  }
+  
+  /* Rodapé alinhado com o conteúdo principal */
+  .rodape {
+    width: min(820px, 100% - 48px);
+    margin: auto auto 0;
+    padding: 20px 0;
+    border-top: 1px solid #7caef9;
+    text-align: center;
+    font-size: 14px;
+    color: #1e293b;
+  }
+  
+  .rodape strong {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 16px;
+    display: block;
+    margin-bottom: 4px;
+  }
+  
+  /* ==========================================================================
+  3. FORMULÁRIOS E AVATAR DE USUÁRIO
+     ========================================================================== */
+  
+  .pagina {
+    margin-left: 250px;
+    width: calc(100% - 250px);
+    min-height: 100vh;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 15px;
+  }
+  
+  .usuario {
+    position: absolute;
+    top: 16px;
+    right: 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 20px;
+  }
+  
+  .usuario .avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  }
+  
+  .usuario .avatar img {
+    width: 80%;
+    height: 80%;
+    object-fit: contain;
+  }
+  
+  .pagina > h1,
+  body > h1 {
+    font-weight: 700;
+    font-size: 40px;
+    text-align: center;
+    padding: 28px 16px 0;
+  }
+  
+  fieldset {
+    border: none;
+    margin-bottom: 22px;
+  }
+  
+  legend {
+    font-weight: 600;
+    font-size: 17px;
+    margin-bottom: 4px;
+  }
+  
+  label {
+    display: block;
+    font-size: 15px;
+    margin-top: 10px;
+    margin-bottom: 4px;
+  }
+  
+  input, select {
+    width: 100%;
+    height: 32px;
+    background: #fff;
+    border: 2px solid #5f6368;
+    border-radius: 20px;
+    padding: 0 12px;
+    font-size: 14px;
+    outline: none;
+  }
+  
+  input:focus, select:focus {
+    border-color: #1a56db;
+    box-shadow: 0 0 0 2px rgba(26, 86, 219, 0.25);
+  }
+  
+  .linha {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+  
+  .linha.com-pequeno {
+    grid-template-columns: minmax(0, 1fr) 90px;
+  }
+  
+  .linha > div {
+    min-width: 0;
+  }
+  
+  #bloco-responsavel[hidden] {
+    display: none;
+  }
+  
+  .consentimento {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 14px;
+    margin-top: 8px;
+  }
+  
+  .consentimento input {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    margin-top: 2px;
+    accent-color: #1a56db;
+  }
+  
+  .consentimento label {
+    margin: 0;
+    font-size: 14px;
+  }
+  
+  button {
+    display: block;
+    margin: 24px auto 0;
+    height: 36px;
+    padding: 0 40px;
+    border: none;
+    border-radius: 20px;
+    background: #1a56db;
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  
+  button:hover {
+    background: #1445b0;
+  }
+  
+  button:focus-visible {
+    outline: 3px solid #5f6368;
+    outline-offset: 2px;
+  }
+  
+  /* ==========================================================================
+  4. EXCLUSIVO DA PÁGINA: "REALIZAR CADASTRO" (SEM MENU E SEM HISTÓRICO)
+     ========================================================================== */
+  
+  body.pagina-sem-menu {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 15px;
+  }
+  
+  body.pagina-sem-menu > form {
+    width: min(440px, 100% - 32px);
+    margin: 32px auto 48px;
+  }
+  
+  /* ==========================================================================
+  5. EXCLUSIVO DA PÁGINA: "CADASTRAR USUÁRIOS" (COM MENU ADMIN E SEM HISTÓRICO)
+     ========================================================================== */
+  
+  .pagina .form-central {
+    width: min(440px, 100% - 32px);
+    margin: 32px auto 48px;
+  }
+  
+  /* ==========================================================================
+  6. EXCLUSIVO DA PÁGINA: "MEU CADASTRO" / "VER CADASTRO" (FORMULÁRIO + HISTÓRICOS)
+     ========================================================================== */
+  
+  .painel-grid {
+    display: grid;
+    grid-template-columns: minmax(280px, 420px) minmax(200px, 260px);
+    justify-content: center;
+    align-items: start;
+    gap: 48px;
+    width: min(820px, 100% - 32px);
+    margin: 32px auto 32px;
+  }
+  
+  .painel-grid form {
+    width: 100%;
+    margin: 0;
+  }
+  
+  .historicos {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+    padding-top: 28px;
+  }
+  
+  .titulo-hist {
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+  
+  .desc-hist {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  
+  /* ==========================================================================
+  7. EXCLUSIVO DA PÁGINA: "COMO BUSCAR O SEU LIVRO FÍSICO?"
+     ========================================================================== */
+  
+  .modelo-layout {
+    min-height: 100vh;
+    width: 100%;
+  }
+  
+  .modelo-conteudo {
+    margin-left: 250px;
+    width: calc(100% - 250px);
+    min-height: 100vh;
+    position: relative;
+    padding: 28px 40px 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  
+  .modelo-logo-topo {
+    position: absolute;
+    top: 16px;
+    right: 24px;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  }
+  
+  .modelo-logo-topo img {
+    width: 80%;
+    height: 80%;
+    object-fit: contain;
+  }
+  
+  .modelo-titulo {
+    margin: 0 0 28px 0;
+    font-size: 40px;
+    font-weight: 700;
+    color: #000000;
+  }
+  
+  .modelo-texto {
+    margin: 0 0 26px 0;
+    font-size: 18px;
+    line-height: 1.5;
+    color: #000000;
+    max-width: 820px;
+  }
+  
+  .modelo-imagem-container {
+    margin: 0 0 28px 0;
+    width: 100%;
+    max-width: 460px;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  }
+  
+  .modelo-imagem-container img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  
+  .modelo-rodape-texto {
+    margin: 0 0 32px 0;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #000000;
+    max-width: 780px;
+  }
+  
+  /* ==========================================================================
+  8. RESPONSIVIDADE (CELULAR E TABLET - TODAS AS PÁGINAS)
+     ========================================================================== */
+  
+  @media (max-width: 980px) {
+    .menu,
+    .menu-admin {
+      width: 100%;
+      height: auto;
+      position: static;
+      padding: 20px 16px;
+    }
+  
+    .menu h1,
+    .menu-admin h2 {
+      margin-bottom: 12px;
+    }
+  
+    .pagina,
+    .modelo-conteudo {
+      margin-left: 0;
+      width: 100%;
+    }
+  
+    .usuario,
+    .modelo-logo-topo {
+      position: static;
+      align-self: flex-end;
+      justify-content: flex-end;
+      padding: 16px 16px 0;
+      margin-bottom: 12px;
+    }
+  
+    .painel-grid {
+      grid-template-columns: 1fr;
+      max-width: 440px;
+    }
+  }
+/* Estilos adicionais para funcionalidade dinâmica e interligação */
+
+.card-dinamico {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-top: 14px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  border-left: 5px solid #1d4ed8;
+  text-align: left;
+  color: #0f172a;
+}
+.card-dinamico h4 {
+  font-size: 16px;
+  margin-bottom: 6px;
+  color: #102a43;
+}
+.card-dinamico p {
+  font-size: 14px;
+  margin: 3px 0;
+  color: #334155;
+}
+.badge-status {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: bold;
+  margin-top: 6px;
+}
+.badge-verde { background: #dcfce7; color: #166534; }
+.badge-amarelo { background: #fef3c7; color: #92400e; }
+.badge-vermelho { background: #fee2e2; color: #991b1b; }
+.badge-azul { background: #dbeafe; color: #1e40af; }
+.btn-acao-card {
+  display: inline-block !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 10px 8px 0 0 !important;
+  padding: 7px 14px !important;
+  font-size: 13px !important;
+  border-radius: 8px !important;
+  background-color: #0860bd !important;
+  color: #fff !important;
+  cursor: pointer;
+}
+.btn-acao-card.verde { background-color: #15803d !important; }
+.btn-acao-card.vermelho { background-color: #dc2626 !important; }
+.lista-resultados-painel {
+  margin-top: 24px;
+}
+.lista-resultados-painel h3 {
+  color: #102a43;
+  font-size: 19px;
+  margin-bottom: 10px;
+}
+.item-hist-lista {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(26, 86, 219, 0.2);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  font-size: 13.5px;
+  font-weight: normal;
+  color: #1e293b;
+}
+.seletor-usuario-admin {
+  max-width: 820px;
+  width: calc(100% - 32px);
+  margin: 20px auto 0;
+  background: #7caef9;
+  padding: 16px 20px;
+  border-radius: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.seletor-usuario-admin label {
+  margin: 0;
+  color: #fff;
+  font-weight: bold;
+}
+.seletor-usuario-admin select {
+  flex: 1;
+  min-width: 220px;
+}

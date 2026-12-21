@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acervo da Biblioteca - Buscar Livros</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+  <div class="sistema-wrapper">
+    <!-- BARRA LATERAL ESQUERDA FIXA -->
+    <aside class="menu-lateral" id="menu-lateral-usuario"></aside>
+
+    <!-- ÁREA PRINCIPAL DIREITA -->
+    <main class="area-catalogo">
+      <header class="barra-superior">
+        <div class="cabecalho-titulo">
+          <h1>Escolha o livro que desejar</h1>
+          <p>Clique na capa de um livro para consultar disponibilidade ou realizar o empréstimo</p>
+        </div>
+
+        <div class="box-usuario">
+          <span id="exibir-nome-usuario">USUÁRIO</span>
+          <img src="img2.png" width="50" height="45" alt="Avatar do usuário">
+        </div>
+      </header>
+
+      <!-- Barra de busca rápida -->
+      <div style="width:100%; max-width:1050px; margin-bottom:24px;">
+        <input type="text" id="campo-busca-acervo" placeholder="⌕ Pesquisar livro por título, autor ou gênero..."
+          style="width:100%; height:42px; border-radius:12px; border:1px solid #94a3b8; padding:0 16px; font-size:15px; outline:none;">
+      </div>
+
+      <!-- Grade com os livros -->
+      <section id="catalogo-grid" class="grade-catalogo"></section>
+
+      <!-- Rodapé institucional -->
+      <footer class="rodape">
+        <strong>Biblioteca Municipal de Pará de Minas</strong>
+        <p>Conhecimento, cultura e cidadania.</p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- JANELA (MODAL) AO CLICAR NO LIVRO -->
+  <div id="overlay-livro" class="modal-fundo" onclick="fecharModalExterno(event)">
+    <div class="modal-conteudo">
+      <button class="btn-fechar-modal" onclick="fecharModalLivro()">✕</button>
+      <img id="img-modal-livro" src="" alt="Capa do livro">
+      <h3 id="titulo-modal-livro"></h3>
+      <p id="autor-modal-livro"></p>
+      <p id="detalhes-modal-livro" style="font-size:12.5px; color:#475569; margin-top:4px;"></p>
+
+      <div id="box-status-livro" class="alerta-status"></div>
+
+      <div id="secao-emprestar" class="form-retirada-livro">
+        <label for="campo-leitor-nome">Nome do usuário para empréstimo:</label>
+        <input type="text" id="campo-leitor-nome" readonly style="background:#f1f5f9;">
+        <button id="btn-salvar-emprestimo" class="botao-confirmar">Confirmar Empréstimo (14 dias)</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="sistema.js"></script>
+  <script>
+    const leitorLogado = exigirLogin("usuario");
+    renderizarMenuLateral("#menu-lateral-usuario", "pag05.html", false);
+
+    if (leitorLogado) {
+      document.getElementById("exibir-nome-usuario").innerText = leitorLogado.nome.toUpperCase();
+    }
+
+    function gerarCapaAlternativa(livro) {
+      const cor = livro.cor || "1e3a8a";
+      return "https://dummyimage.com/240x360/" + cor + "/ffffff.png&text=" + encodeURIComponent(livro.titulo);
+    }
+
+    function carregarVitrine(filtro = "") {
+      const acervo = getLivros();
+      const container = document.getElementById("catalogo-grid");
+      container.innerHTML = "";
+
+      const termo = filtro.trim().toLowerCase();
+      const filtrados = acervo.filter(l =>
+        !termo ||
+        l.titulo.toLowerCase().includes(termo) ||
+        l.autor.toLowerCase().includes(termo) ||
+        (l.genero && l.genero.toLowerCase().includes(termo))
+      );
+
+      if (filtrados.length === 0) {
+        container.innerHTML = "<p style='grid-column:1/-1; text-align:center;'>Nenhum livro encontrado com esse termo.</p>";
+        return;
+      }
+
+      filtrados.forEach(function(item) {
+        const card = document.createElement("div");
+        card.className = "item-livro";
+        card.onclick = function() { abrirDetalhesLivro(item.id); };
+
+        const labelStatus = item.disponivel ? "Disponível" : "Indisponível";
+        const corStatus = item.disponivel ? "etiqueta-verde" : "etiqueta-vermelha";
+        const filtroCapa = item.disponivel ? "" : "capa-indisponivel";
+        const capaReserva = gerarCapaAlternativa(item);
+        const capaSrc = item.capa || capaReserva;
+
+        card.innerHTML = `
+          <div class="box-capa ${filtroCapa}" style="background-color: #${item.cor || '1e3a8a'};">
+            <div class="capa-texto-fundo">
+              <strong>${item.titulo}</strong>
+              <span>${item.autor}</span>
+            </div>
+            <img src="${capaSrc}" alt="${item.titulo}" onload="if(this.naturalWidth <= 1) this.src='${capaReserva}'" onerror="this.src='${capaReserva}'">
+            <span class="etiqueta-status ${corStatus}">${labelStatus}</span>
+          </div>
+          <p class="titulo-item-livro" title="${item.titulo}">${item.titulo}</p>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    document.getElementById("campo-busca-acervo").addEventListener("input", function(e) {
+      carregarVitrine(e.target.value);
+    });
+
+    function abrirDetalhesLivro(id) {
+      const livro = getLivros().find(l => l.id === id);
+      if (!livro) return;
+
+      const capaReserva = gerarCapaAlternativa(livro);
+      const img = document.getElementById("img-modal-livro");
+      img.src = livro.capa || capaReserva;
+      img.onload = function() { if (img.naturalWidth <= 1) img.src = capaReserva; };
+      img.onerror = function() { img.src = capaReserva; };
+
+      document.getElementById("titulo-modal-livro").innerText = livro.titulo;
+      document.getElementById("autor-modal-livro").innerText = livro.autor;
+      document.getElementById("detalhes-modal-livro").innerText =
+        `Código: ${livro.id}` + (livro.genero ? ` • Gênero: ${livro.genero}` : "");
+
+      const statusEl = document.getElementById("box-status-livro");
+      const formEl = document.getElementById("secao-emprestar");
+
+      if (livro.disponivel) {
+        statusEl.className = "alerta-status alerta-ok";
+        statusEl.innerHTML = "✅ <strong>Disponível</strong> para empréstimo";
+        formEl.style.display = "block";
+        document.getElementById("campo-leitor-nome").value = leitorLogado ? leitorLogado.nome : "";
+        document.getElementById("btn-salvar-emprestimo").onclick = function() { salvarEmprestimo(livro.id); };
+      } else {
+        statusEl.className = "alerta-status alerta-erro";
+        statusEl.innerHTML = "❌ <strong>Não disponível</strong><br><small>Emprestado para: " + livro.emprestadoPara + "</small>";
+        formEl.style.display = "none";
+      }
+
+      document.getElementById("overlay-livro").classList.add("aberto");
+    }
+
+    function fecharModalLivro() {
+      document.getElementById("overlay-livro").classList.remove("aberto");
+    }
+
+    function fecharModalExterno(event) {
+      if (event.target.id === "overlay-livro") {
+        fecharModalLivro();
+      }
+    }
+
+    function salvarEmprestimo(id) {
+      const res = registrarNovoEmprestimo({
+        usuarioLogin: leitorLogado.usuario,
+        usuarioNome: leitorLogado.nome,
+        usuarioContato: leitorLogado.email || leitorLogado.celular,
+        livroId: id,
+        diasPrazo: 14
+      });
+
+      if (!res.ok) {
+        alert(res.msg);
+        return;
+      }
+
+      alert(`Empréstimo de "${res.livro.titulo}" registrado com sucesso!
+Data prevista de devolução: ${formatarDataBR(res.emprestimo.dataPrevistaDevolucao)}.`);
+      fecharModalLivro();
+      carregarVitrine(document.getElementById("campo-busca-acervo").value);
+    }
+
+    carregarVitrine();
+  </script>
+</body>
+</html>

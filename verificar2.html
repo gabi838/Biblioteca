@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consultar reservas de livros - Painel Admin</title>
+    <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+    <div class="layout">
+        <aside class="menu-admin" id="menu-lateral-admin"></aside>
+
+        <div class="conteudo-principal">
+            <main class="container">
+                <header>
+                    <h1>Consultar reservas de livros</h1>
+                    <p>Acompanhe e gerencie as reservas ativas dos usuários.</p>
+                </header>
+
+                <div class="pesquisa">
+                    <input type="text" id="pesquisa-ver-res" placeholder="⌕ Pesquise pelo ID ou nome do livro...">
+                </div>
+
+                <section class="formulario">
+                    <h2>Filtros para consultar reservas</h2>
+
+                    <label>ID do livro</label>
+                    <input type="text" id="filtro-res-id" placeholder="Digite o ID do livro (Ex: LIV-001)...">
+
+                    <label>Nome do livro</label>
+                    <input type="text" id="filtro-res-livro" placeholder="Digite o nome do livro...">
+
+                    <button type="button" id="btn-filtrar-reservas">Visualizar reservas</button>
+                </section>
+
+                <section class="lista-resultados-painel">
+                    <h3>Reservas Registradas no Sistema</h3>
+                    <div id="lista-reservas-admin"></div>
+                </section>
+            </main>
+
+            <footer class="rodape">
+                <strong>Biblioteca Municipal de Pará de Minas</strong>
+                <p>Conhecimento, cultura e cidadania.</p>
+            </footer>
+        </div>
+    </div>
+
+    <script src="sistema.js"></script>
+    <script>
+      exigirLogin("admin");
+      renderizarMenuLateral("#menu-lateral-admin", "verificar2.html", true);
+
+      function renderizarReservasAdmin() {
+        const qGeral = document.getElementById("pesquisa-ver-res").value.trim().toLowerCase();
+        const qId = document.getElementById("filtro-res-id").value.trim().toLowerCase();
+        const qLivro = document.getElementById("filtro-res-livro").value.trim().toLowerCase();
+
+        const lista = getReservas().filter(r => {
+          const mGeral = !qGeral || r.livroId.toLowerCase().includes(qGeral) || r.livroTitulo.toLowerCase().includes(qGeral);
+          const mId = !qId || r.livroId.toLowerCase().includes(qId);
+          const mLivro = !qLivro || r.livroTitulo.toLowerCase().includes(qLivro);
+          return mGeral && mId && mLivro;
+        });
+
+        const container = document.getElementById("lista-reservas-admin");
+        if (lista.length === 0) {
+          container.innerHTML = '<div class="card-dinamico"><p>Nenhuma reserva encontrada.</p></div>';
+          return;
+        }
+
+        container.innerHTML = lista.slice().reverse().map(r => {
+          const cor = r.status === "Concluída" ? "badge-verde" : (r.status === "Cancelada" ? "badge-vermelho" : "badge-azul");
+          return `
+            <div class="card-dinamico">
+              <h4>${r.livroTitulo} (${r.livroId})</h4>
+              <p><strong>Leitor:</strong> ${r.usuarioNome} (${r.usuarioLogin}) — ${r.usuarioContato}</p>
+              <p><strong>Data da reserva:</strong> ${formatarDataBR(r.dataReserva)}</p>
+              <span class="badge-status ${cor}">${r.status}</span>
+              ${r.status === "Ativa" ? `
+                <div>
+                  <button type="button" class="btn-acao-card verde" onclick="converterEmEmprestimo('${r.id}')">Efetivar Empréstimo</button>
+                  <button type="button" class="btn-acao-card vermelho" onclick="cancelarReservaAdmin('${r.id}')">Cancelar Reserva</button>
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }).join("");
+      }
+
+      function converterEmEmprestimo(resId) {
+        const reservas = getReservas();
+        const r = reservas.find(item => item.id === resId);
+        if (!r) return;
+
+        const emp = registrarNovoEmprestimo({
+          usuarioLogin: r.usuarioLogin,
+          usuarioNome: r.usuarioNome,
+          usuarioContato: r.usuarioContato,
+          livroId: r.livroId
+        });
+
+        if (!emp.ok) {
+          alert(emp.msg);
+          return;
+        }
+
+        r.status = "Concluída";
+        saveReservas(reservas);
+        alert(`Empréstimo de "${r.livroTitulo}" efetivado para ${r.usuarioNome}!`);
+        renderizarReservasAdmin();
+      }
+
+      function cancelarReservaAdmin(resId) {
+        const reservas = getReservas();
+        const r = reservas.find(item => item.id === resId);
+        if (!r) return;
+        r.status = "Cancelada";
+        saveReservas(reservas);
+        renderizarReservasAdmin();
+      }
+
+      document.getElementById("pesquisa-ver-res").addEventListener("input", renderizarReservasAdmin);
+      document.getElementById("filtro-res-id").addEventListener("input", renderizarReservasAdmin);
+      document.getElementById("filtro-res-livro").addEventListener("input", renderizarReservasAdmin);
+      document.getElementById("btn-filtrar-reservas").addEventListener("click", renderizarReservasAdmin);
+
+      renderizarReservasAdmin();
+    </script>
+</body>
+</html>

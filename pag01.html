@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Biblioteca Pública Municipal Professor Mello Cançado</title>
+  <link rel="stylesheet" href="login.css">
+</head>
+<body>
+
+  <main class="acesso-wrapper">
+    <!-- LADO ESQUERDO -->
+    <section class="acesso-titulo">
+      <h1>
+        Bem vindo à<br>
+        Biblioteca<br>
+        Pública<br>
+        Municipal<br>
+        "Professor<br>
+        Mello Cançado"
+      </h1>
+    </section>
+
+    <!-- LADO DIREITO -->
+    <section class="acesso-painel">
+      <div class="brasao-prefeitura">
+        <img src="Prefeitura.png" alt="Prefeitura Pará de Minas">
+      </div>
+
+      <p class="texto-instrucao">
+        Utilize o site para descobrir, buscar e escolher<br>
+        o melhor livro para você! A seguir faça o seu<br>
+        login, se ainda não tiver o seu cadastrado,<br>
+        clique em criar cadastro.
+      </p>
+
+      <div class="grupo-inputs">
+        <input type="text" id="input-usuario-login" placeholder="email / usuário">
+        <input type="password" id="input-senha-login" placeholder="senha">
+
+        <a href="realizarCadastro.html" class="link-novo-cadastro">Fazer cadastro</a>
+
+        <button type="button" class="btn-acessar" onclick="executarLogin()">Logar</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <strong>Biblioteca Municipal de Pará de Minas</strong>
+    <p>Conhecimento, cultura e cidadania.</p>
+  </footer>
+
+  <script src="sistema.js"></script>
+  <script>
+    inicializarSistema();
+
+    document.getElementById("input-senha-login").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") executarLogin();
+    });
+
+    function executarLogin() {
+      const usuarioVal = document.getElementById("input-usuario-login").value.trim().toLowerCase();
+      const senhaVal = document.getElementById("input-senha-login").value.trim();
+
+      if (usuarioVal === "" || senhaVal === "") {
+        alert("Preencha o e-mail/usuário e a senha para entrar.");
+        return;
+      }
+
+      const listaUsuarios = getUsuarios();
+      const encontrado = listaUsuarios.find(u =>
+        (u.usuario.toLowerCase() === usuarioVal || (u.email && u.email.toLowerCase() === usuarioVal)) &&
+        u.senha === senhaVal
+      );
+
+      if (!encontrado) {
+        alert("Usuário ou senha incorretos!");
+        return;
+      }
+
+      setUsuarioLogado(encontrado);
+
+      if (encontrado.cargo === "admin") {
+        window.location.href = "verCadastroUsuario.html";
+      } else {
+        window.location.href = "meuCadastro.html";
+      }
+    }
+  </script>
+
+</body>
+</html>

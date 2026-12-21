@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" type="text/css" href="estilo2.css">
+  <title>Ver Cadastro de Usuário - Painel Admin</title>
+</head>
+<body>
+
+  <!-- Menu Lateral Admin -->
+  <aside class="menu-admin" id="menu-lateral-admin"></aside>
+
+  <!-- Conteúdo da página -->
+  <div class="pagina">
+
+    <div class="usuario">
+      <span style="font-size:15px; font-weight:bold; color:#0f172a;">Painel Admin</span>
+      <div class="avatar">
+        <img src="logomarca.jfif" alt="Logo Biblioteca Municipal">
+      </div>
+    </div>
+
+    <h1>Ver cadastro de usuário</h1>
+
+    <!-- Seletor de usuário para consulta rápida -->
+    <div class="seletor-usuario-admin">
+      <label for="select-usuario-admin">Selecionar Leitor Cadastrado:</label>
+      <select id="select-usuario-admin"></select>
+    </div>
+
+    <div class="painel-grid" id="painel-dados-usuario" hidden>
+
+      <form id="cadastro" novalidate>
+
+        <!-- Dados pessoais -->
+        <fieldset>
+          <legend>Dados pessoais</legend>
+
+          <label for="nome">Nome completo:</label>
+          <input type="text" id="nome" name="nome" required>
+
+          <label for="usuario-login">Usuário de acesso:</label>
+          <input type="text" id="usuario-login" name="usuario" readonly style="background:#e2e8f0;">
+
+          <label for="cpf">CPF:</label>
+          <input type="text" id="cpf" name="cpf" placeholder="000.000.000-00">
+
+          <label for="nascimento">Data de nascimento:</label>
+          <input type="date" id="nascimento" name="nascimento" required>
+
+          <label for="responsavel">Nome do responsável:</label>
+          <input type="text" id="responsavel" name="responsavel">
+        </fieldset>
+
+        <!-- Contato -->
+        <fieldset>
+          <legend>Contato</legend>
+
+          <label for="email">E-mail:</label>
+          <input type="text" id="email" name="email">
+
+          <label for="celular">Celular:</label>
+          <input type="tel" id="celular" name="celular" inputmode="numeric" maxlength="15" placeholder="(00) 00000-0000" required>
+        </fieldset>
+
+        <!-- Endereço -->
+        <fieldset>
+          <legend>Endereço</legend>
+
+          <label for="cep">CEP:</label>
+          <input type="text" id="cep" name="cep" inputmode="numeric" maxlength="9" placeholder="00000-000">
+
+          <div class="linha com-pequeno">
+            <div>
+              <label for="rua">Rua:</label>
+              <input type="text" id="rua" name="rua">
+            </div>
+            <div class="pequeno">
+              <label for="numero">Número:</label>
+              <input type="text" id="numero" name="numero">
+            </div>
+          </div>
+
+          <label for="bairro">Bairro:</label>
+          <input type="text" id="bairro" name="bairro">
+
+          <div class="linha com-pequeno">
+            <div>
+              <label for="cidade">Cidade:</label>
+              <input type="text" id="cidade" name="cidade">
+            </div>
+            <div class="pequeno">
+              <label for="uf">UF:</label>
+              <input type="text" id="uf" name="uf" maxlength="2">
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Responsável -->
+        <fieldset id="bloco-responsavel" hidden>
+          <legend>Responsável</legend>
+
+          <div class="linha">
+            <div>
+              <label for="resp-cpf">CPF do responsável:</label>
+              <input type="text" id="resp-cpf" name="resp_cpf">
+            </div>
+            <div>
+              <label for="resp-tel">Telefone:</label>
+              <input type="tel" id="resp-tel" name="resp_tel" inputmode="numeric" maxlength="15">
+            </div>
+          </div>
+
+          <label for="parentesco">Grau de parentesco:</label>
+          <select id="parentesco" name="parentesco">
+            <option value="">Selecione</option>
+            <option>Pai</option>
+            <option>Mãe</option>
+            <option>Avô / Avó</option>
+            <option>Tutor legal</option>
+            <option>Outro</option>
+          </select>
+        </fieldset>
+
+        <!-- Acesso -->
+        <fieldset>
+          <legend>Acesso</legend>
+
+          <label for="senha">Senha:</label>
+          <input type="text" id="senha" name="senha" minlength="4" required>
+
+          <label for="senha2">Confirmar senha:</label>
+          <input type="text" id="senha2" name="senha2" minlength="4" required>
+        </fieldset>
+
+        <div class="consentimento">
+          <input type="checkbox" id="consentimento" name="consentimento" checked required>
+          <label for="consentimento">
+            Cadastro autorizado conforme a política de privacidade (LGPD).
+          </label>
+        </div>
+
+        <button type="submit">Salvar Dados do Leitor</button>
+      </form>
+
+      <!-- Coluna da Direita: Históricos do leitor selecionado -->
+      <aside class="historicos">
+        <div class="bloco-historico">
+          <p class="titulo-hist"><strong>Histórico de livros:</strong></p>
+          <div id="hist-livros-adm" class="desc-hist">Selecione um usuário</div>
+        </div>
+
+        <div class="bloco-historico">
+          <p class="titulo-hist"><strong>Histórico de atraso na devolução:</strong></p>
+          <div id="hist-atrasos-adm" class="desc-hist">Selecione um usuário</div>
+        </div>
+
+        <div class="bloco-historico">
+          <p class="titulo-hist"><strong>Histórico de renovações dos livros:</strong></p>
+          <div id="hist-renovacoes-adm" class="desc-hist">Selecione um usuário</div>
+        </div>
+      </aside>
+
+    </div>
+
+    <footer class="rodape">
+      <strong>Biblioteca Municipal de Pará de Minas</strong>
+      <p>Conhecimento, cultura e cidadania.</p>
+    </footer>
+
+  </div>
+
+  <script src="sistema.js"></script>
+  <script>
+    exigirLogin("admin");
+    renderizarMenuLateral("#menu-lateral-admin", "verCadastroUsuario.html", true);
+
+    const selUsuario = document.getElementById("select-usuario-admin");
+    const painelDados = document.getElementById("painel-dados-usuario");
+    const blocoResp = document.getElementById("bloco-responsavel");
+
+    function ehMenor(dataISO) {
+      if (!dataISO) return false;
+      const nasc = new Date(dataISO);
+      const hoje = new Date();
+      let idade = hoje.getFullYear() - nasc.getFullYear();
+      const m = hoje.getMonth() - nasc.getMonth();
+      if (m < 0 || (m === 0 && hoje.getDate() < nasc.getDate())) idade--;
+      return idade < 18;
+    }
+
+    function carregarListaUsuarios(selecionarLogin = null) {
+      const leitores = getUsuarios().filter(u => u.cargo !== "admin");
+      selUsuario.innerHTML = '<option value="">-- Selecione um usuário --</option>' +
+        leitores.map(u =>
+          `<option value="${u.usuario}">${u.nome} (${u.usuario}) — CPF: ${u.cpf || 'N/I'}</option>`
+        ).join("");
+
+      if (selecionarLogin && leitores.some(u => u.usuario === selecionarLogin)) {
+        selUsuario.value = selecionarLogin;
+      } else {
+        selUsuario.value = "";
+      }
+
+      exibirLeitorSelecionado();
+    }
+
+    function exibirLeitorSelecionado() {
+      const login = selUsuario.value;
+      if (!login) {
+        painelDados.hidden = true;
+        return;
+      }
+
+      const u = getUsuarios().find(item => item.usuario === login);
+      if (!u) {
+        painelDados.hidden = true;
+        return;
+      }
+
+      painelDados.hidden = false;
+
+      document.getElementById("nome").value = u.nome || "";
+      document.getElementById("usuario-login").value = u.usuario || "";
+      document.getElementById("cpf").value = u.cpf || "";
+      document.getElementById("nascimento").value = u.nascimento || "";
+      document.getElementById("responsavel").value = u.responsavel || "";
+      document.getElementById("email").value = u.email || "";
+      document.getElementById("celular").value = u.celular || "";
+      document.getElementById("cep").value = u.cep || "";
+      document.getElementById("rua").value = u.rua || "";
+      document.getElementById("numero").value = u.numero || "";
+      document.getElementById("bairro").value = u.bairro || "";
+      document.getElementById("cidade").value = u.cidade || "";
+      document.getElementById("uf").value = u.uf || "";
+      document.getElementById("senha").value = u.senha || "";
+      document.getElementById("senha2").value = u.senha || "";
+
+      blocoResp.hidden = !ehMenor(u.nascimento);
+      if (!blocoResp.hidden) {
+        document.getElementById("resp-cpf").value = u.resp_cpf || "";
+        document.getElementById("resp-tel").value = u.resp_tel || "";
+        document.getElementById("parentesco").value = u.parentesco || "";
+      }
+
+      // Históricos do leitor
+      const emps = getEmprestimos().filter(e =>
+        e.usuarioLogin.toLowerCase() === u.usuario.toLowerCase() ||
+        e.usuarioNome.toLowerCase() === u.nome.toLowerCase()
+      );
+
+      const divLivros = document.getElementById("hist-livros-adm");
+      divLivros.innerHTML = emps.length === 0
+        ? "<p style='font-weight:normal; font-size:14px;'>Nenhum empréstimo registrado.</p>"
+        : emps.map(emp => {
+            const cor = emp.status === "Devolvido" ? "badge-verde" : (emp.status === "Atrasado" ? "badge-vermelho" : "badge-azul");
+            return `
+              <div class="item-hist-lista">
+                <strong>${emp.livroTitulo}</strong><br>
+                Retirado: ${formatarDataBR(emp.dataEmprestimo)}<br>
+                ${emp.status === "Devolvido" ? "Devolvido: " + formatarDataBR(emp.dataDevolucaoReal) : "Previsto: " + formatarDataBR(emp.dataPrevistaDevolucao)}
+                <br><span class="badge-status ${cor}">${emp.status}</span>
+              </div>
+            `;
+          }).join("");
+
+      const atrasos = emps.filter(e => e.houveAtraso || e.status === "Atrasado");
+      const divAtrasos = document.getElementById("hist-atrasos-adm");
+      divAtrasos.innerHTML = atrasos.length === 0
+        ? "<p style='font-weight:normal; font-size:14px; color:#166534;'>Sem registros de atraso.</p>"
+        : atrasos.map(emp => `
+            <div class="item-hist-lista" style="border-left:4px solid #dc2626;">
+              <strong>${emp.livroTitulo}</strong><br>
+              Atraso: ${emp.diasAtraso || 1} dia(s) (${emp.status})
+            </div>
+          `).join("");
+
+      const renovs = emps.filter(e => (e.renovacoes || 0) > 0);
+      const divRenovs = document.getElementById("hist-renovacoes-adm");
+      divRenovs.innerHTML = renovs.length === 0
+        ? "<p style='font-weight:normal; font-size:14px;'>Nenhuma renovação registrada.</p>"
+        : renovs.map(emp => `
+            <div class="item-hist-lista" style="border-left:4px solid #0860bd;">
+              <strong>${emp.livroTitulo}</strong><br>
+              Renovado ${emp.renovacoes}x — Prazo: ${formatarDataBR(emp.dataPrevistaDevolucao)}
+            </div>
+          `).join("");
+    }
+
+    selUsuario.addEventListener("change", exibirLeitorSelecionado);
+
+    document.getElementById("cadastro").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const f = e.target;
+      if (f.senha.value !== f.senha2.value) {
+        alert("As senhas não coincidem.");
+        return;
+      }
+      const login = document.getElementById("usuario-login").value;
+      const usuarios = getUsuarios();
+      const idx = usuarios.findIndex(u => u.usuario === login);
+      if (idx !== -1) {
+        usuarios[idx] = {
+          ...usuarios[idx],
+          nome: f.nome.value.trim(),
+          cpf: f.cpf.value,
+          nascimento: f.nascimento.value,
+          responsavel: f.responsavel.value.trim(),
+          email: f.email.value.trim(),
+          celular: f.celular.value,
+          cep: f.cep.value,
+          rua: f.rua.value.trim(),
+          numero: f.numero.value.trim(),
+          bairro: f.bairro.value.trim(),
+          cidade: f.cidade.value.trim(),
+          uf: f.uf.value.trim().toUpperCase(),
+          senha: f.senha.value
+        };
+        saveUsuarios(usuarios);
+        alert("Cadastro do leitor atualizado com sucesso!");
+        carregarListaUsuarios(login);
+      }
+    });
+
+    carregarListaUsuarios();
+  </script>
+</body>
+</html>

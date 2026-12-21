@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quem somos?</title>
+    <link rel="icon" href="logomarca.jfif">
+    <link rel="stylesheet" type="text/css" href="estilo03.css">
+</head>
+<body class="quem-somos">
+    <aside class="menu-admin" id="menu-lateral-usuario"></aside>
+
+    <p id="titulo">Quem somos?</p>
+
+    <div class="conteudo-texto">
+        <p class="texto">A Biblioteca Pública Municipal Professor Mello Cançado é um espaço dedicado à cultura, à educação e ao incentivo à leitura em Pará de Minas – MG.</p>
+        <p class="texto">Localizada na Casa da Cultura, nossa biblioteca tem como missão aproximar a comunidade do conhecimento, oferecendo acesso à leitura, à informação e à cultura para pessoas de todas as idades.</p>
+        <p class="texto">Mais do que um espaço de livros, somos um ambiente de descobertas, aprendizado e imaginação, onde cada leitura representa uma nova oportunidade de conhecer o mundo. Nosso compromisso é preservar e compartilhar o conhecimento, valorizar a cultura local e incentivar o hábito da leitura.</p>
+        <p class="texto">Acreditamos que a leitura transforma vidas e que o conhecimento deve estar ao alcance de todos!</p>
+    </div>
+
+    <img src="biblioteca.jfif" alt="Foto da Biblioteca Pública Municipal">
+    <div id="logo"><img src="logomarca.jfif" alt="Logomarca da Biblioteca"></div>
+
+    <footer class="rodape">
+        <strong>Biblioteca Municipal de Pará de Minas</strong>
+        <p>Conhecimento, cultura e cidadania.</p>
+    </footer>
+
+    <script src="sistema.js"></script>
+    <script>
+      exigirLogin("usuario");
+      renderizarMenuLateral("#menu-lateral-usuario", "quemsomos.html", false);
+    </script>
+</body>
+</html>

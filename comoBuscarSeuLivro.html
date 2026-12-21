@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Como buscar o seu livro físico?</title>
+  <link rel="stylesheet" href="estilo2.css">
+</head>
+<body class="pagina-modelo-fisico">
+
+  <div class="modelo-layout">
+    <!-- Menu Lateral Padronizado -->
+    <aside class="menu-admin" id="menu-lateral-usuario"></aside>
+
+    <!-- Área Principal da Página -->
+    <main class="modelo-conteudo">
+      <div class="modelo-logo-topo">
+        <img src="logomarca.jfif" alt="Logo Biblioteca Municipal">
+      </div>
+
+      <h1 class="modelo-titulo">Como buscar o seu livro físico?</h1>
+
+      <p class="modelo-texto">
+        Estamos na Praça Torquato de Almeida, nº 26, no Centro. Funcionamos de segunda a<br>
+        sexta-feira, das 8h às 17h, sem fechar para o almoço.
+      </p>
+
+      <div class="modelo-imagem-container">
+        <img src="fachadaBiblioteca.jfif" alt="Fachada da Biblioteca Municipal">
+      </div>
+
+      <p class="modelo-rodape-texto">
+        Venha nos visitar! Fique à vontade para conhecer o espaço e<br>
+        buscar os livros de que precisar.
+      </p>
+
+      <footer class="rodape">
+        <strong>Biblioteca Municipal de Pará de Minas</strong>
+        <p>Conhecimento, cultura e cidadania.</p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="sistema.js"></script>
+  <script>
+    exigirLogin("usuario");
+    renderizarMenuLateral("#menu-lateral-usuario", "comoBuscarSeuLivro.html", false);
+  </script>
+</body>
+</html>

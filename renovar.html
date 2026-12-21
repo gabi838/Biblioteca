@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Renovar livro</title>
+    <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+    <div class="layout">
+
+        <!-- MENU LATERAL -->
+        <aside class="menu-admin" id="menu-lateral-usuario"></aside>
+
+        <!-- CONTEÚDO PRINCIPAL + RODAPÉ -->
+        <div class="conteudo-principal">
+            <main class="container">
+                <header>
+                    <h1>Renove seu livro!</h1>
+                    <p>Selecione o livro emprestado e realize sua renovação por mais 7 dias.</p>
+                </header>
+
+                <div class="pesquisa">
+                    <input type="text" id="pesquisa-renovar" placeholder="⌕ Pesquise pelo título ou autor...">
+                </div>
+
+                <section class="formulario">
+                    <h2>Dados para realizar a renovação</h2>
+
+                    <label>Nome completo</label>
+                    <input type="text" id="ren-nome" readonly>
+
+                    <label>E-mail ou telefone</label>
+                    <input type="text" id="ren-contato" readonly>
+
+                    <label>Livro escolhido (empréstimos ativos)</label>
+                    <select id="ren-livro">
+                        <option value="">Selecione o livro para renovar...</option>
+                    </select>
+
+                    <button type="button" id="btn-solicitar-renovacao">Solicitar renovação (+7 dias)</button>
+
+                    <p class="aviso">
+                        A renovação atualiza imediatamente o prazo de devolução no seu cadastro e no painel administrativo.
+                    </p>
+                </section>
+
+                <section class="lista-resultados-painel">
+                    <h3>Empréstimos Ativos Disponíveis para Renovação</h3>
+                    <div id="lista-ativos-renovar"></div>
+                </section>
+            </main>
+
+            <footer class="rodape">
+                <strong>Biblioteca Municipal de Pará de Minas</strong>
+                <p>Conhecimento, cultura e cidadania.</p>
+            </footer>
+        </div>
+
+    </div>
+
+    <script src="sistema.js"></script>
+    <script>
+      const userLogado = exigirLogin("usuario");
+      renderizarMenuLateral("#menu-lateral-usuario", "renovar.html", false);
+
+      if (userLogado) {
+        document.getElementById("ren-nome").value = userLogado.nome;
+        document.getElementById("ren-contato").value = userLogado.email || userLogado.celular || "";
+      }
+
+      function emprestimosAtivosUsuario() {
+        return getEmprestimos().filter(e =>
+          (e.usuarioLogin.toLowerCase() === userLogado.usuario.toLowerCase() ||
+           e.usuarioNome.toLowerCase() === userLogado.nome.toLowerCase()) &&
+          e.status !== "Devolvido"
+        );
+      }
+
+      function atualizarTelaRenovacao() {
+        const filtro = document.getElementById("pesquisa-renovar").value.trim().toLowerCase();
+        const ativos = emprestimosAtivosUsuario().filter(e =>
+          !filtro ||
+          e.livroTitulo.toLowerCase().includes(filtro) ||
+          e.livroAutor.toLowerCase().includes(filtro)
+        );
+
+        const sel = document.getElementById("ren-livro");
+        sel.innerHTML = '<option value="">Selecione o livro para renovar...</option>' +
+          ativos.map(e => `<option value="${e.id}">${e.livroTitulo} — Vence em ${formatarDataBR(e.dataPrevistaDevolucao)}</option>`).join("");
+
+        const container = document.getElementById("lista-ativos-renovar");
+        if (ativos.length === 0) {
+          container.innerHTML = '<div class="card-dinamico"><p>Você não possui empréstimos ativos no momento.</p></div>';
+          return;
+        }
+
+        container.innerHTML = ativos.map(e => {
+          const cor = e.status === "Atrasado" ? "badge-vermelho" : "badge-azul";
+          return `
+            <div class="card-dinamico">
+              <h4>${e.livroTitulo}</h4>
+              <p><strong>Prazo atual de devolução:</strong> ${formatarDataBR(e.dataPrevistaDevolucao)}</p>
+              <p><strong>Renovações realizadas:</strong> ${e.renovacoes || 0}</p>
+              <span class="badge-status ${cor}">${e.status}</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("pesquisa-renovar").addEventListener("input", atualizarTelaRenovacao);
+
+      document.getElementById("btn-solicitar-renovacao").addEventListener("click", () => {
+        const empId = document.getElementById("ren-livro").value;
+        if (!empId) {
+          alert("Selecione um livro ativo para renovar.");
+          return;
+        }
+
+        const res = registrarRenovacao(empId, 7);
+        if (!res.ok) {
+          alert(res.msg);
+          return;
+        }
+
+        alert(`Livro "${res.emprestimo.livroTitulo}" renovado com sucesso!
+Nova data de devolução: ${formatarDataBR(res.emprestimo.dataPrevistaDevolucao)}.`);
+        atualizarTelaRenovacao();
+      });
+
+      atualizarTelaRenovacao();
+    </script>
+</body>
+</html>

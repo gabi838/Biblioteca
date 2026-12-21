@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Renovar livro para usuário - Painel Admin</title>
+    <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+    <div class="layout">
+        <aside class="menu-admin" id="menu-lateral-admin"></aside>
+
+        <div class="conteudo-principal">
+            <main class="container">
+                <header>
+                    <h1>Renovar livro para usuário</h1>
+                    <p>Busque o empréstimo ativo para registrar a renovação do leitor.</p>
+                </header>
+
+                <div class="pesquisa">
+                    <input type="text" id="pesquisa-ren-adm" placeholder="⌕ Pesquise pelo usuário ou título...">
+                </div>
+
+                <section class="formulario">
+                    <h2>Dados para renovar empréstimo</h2>
+
+                    <label>Empréstimo ativo (Leitor — Livro)</label>
+                    <select id="adm-ren-emprestimo">
+                        <option value="">Selecione um empréstimo ativo...</option>
+                    </select>
+
+                    <label>Novo prazo de devolução</label>
+                    <select id="adm-ren-dias">
+                        <option value="5">Até 5 dias (+5 dias)</option>
+                        <option value="7" selected>Até 7 dias (+7 dias)</option>
+                        <option value="10">Até 10 dias máximo (+10 dias)</option>
+                    </select>
+
+                    <button type="button" id="btn-adm-confirmar-renovacao">Confirmar renovação</button>
+
+                    <p class="aviso">
+                        Renovação registrada diretamente pelo painel administrativo e refletida no cadastro do usuário.
+                    </p>
+                </section>
+
+                <section class="lista-resultados-painel">
+                    <h3>Empréstimos Ativos no Sistema</h3>
+                    <div id="lista-ativos-admin"></div>
+                </section>
+            </main>
+
+            <footer class="rodape">
+                <strong>Biblioteca Municipal de Pará de Minas</strong>
+                <p>Conhecimento, cultura e cidadania.</p>
+            </footer>
+        </div>
+    </div>
+
+    <script src="sistema.js"></script>
+    <script>
+      exigirLogin("admin");
+      renderizarMenuLateral("#menu-lateral-admin", "renovar2.html", true);
+
+      function atualizarTelaRenovacaoAdmin() {
+        const filtro = document.getElementById("pesquisa-ren-adm").value.trim().toLowerCase();
+        const ativos = getEmprestimos().filter(e =>
+          e.status !== "Devolvido" &&
+          (!filtro || e.usuarioNome.toLowerCase().includes(filtro) || e.livroTitulo.toLowerCase().includes(filtro))
+        );
+
+        const sel = document.getElementById("adm-ren-emprestimo");
+        sel.innerHTML = '<option value="">Selecione um empréstimo ativo...</option>' +
+          ativos.map(e => `<option value="${e.id}">${e.usuarioNome} — "${e.livroTitulo}" (Vence: ${formatarDataBR(e.dataPrevistaDevolucao)})</option>`).join("");
+
+        const container = document.getElementById("lista-ativos-admin");
+        if (ativos.length === 0) {
+          container.innerHTML = '<div class="card-dinamico"><p>Nenhum empréstimo ativo encontrado.</p></div>';
+          return;
+        }
+
+        container.innerHTML = ativos.map(e => {
+          const cor = e.status === "Atrasado" ? "badge-vermelho" : "badge-azul";
+          return `
+            <div class="card-dinamico">
+              <h4>${e.livroTitulo} (${e.livroId})</h4>
+              <p><strong>Leitor:</strong> ${e.usuarioNome} (${e.usuarioLogin})</p>
+              <p><strong>Devolução prevista:</strong> ${formatarDataBR(e.dataPrevistaDevolucao)} | <strong>Renovações:</strong> ${e.renovacoes || 0}x</p>
+              <span class="badge-status ${cor}">${e.status}</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("pesquisa-ren-adm").addEventListener("input", atualizarTelaRenovacaoAdmin);
+
+      document.getElementById("btn-adm-confirmar-renovacao").addEventListener("click", () => {
+        const empId = document.getElementById("adm-ren-emprestimo").value;
+        const dias = Number(document.getElementById("adm-ren-dias").value);
+
+        if (!empId) {
+          alert("Selecione um empréstimo ativo para renovar.");
+          return;
+        }
+
+        const res = registrarRenovacao(empId, dias);
+        if (res.ok) {
+          alert(`Empréstimo de "${res.emprestimo.livroTitulo}" (${res.emprestimo.usuarioNome}) renovado por +${dias} dias!
+Nova data: ${formatarDataBR(res.emprestimo.dataPrevistaDevolucao)}.`);
+          atualizarTelaRenovacaoAdmin();
+        }
+      });
+
+      atualizarTelaRenovacaoAdmin();
+    </script>
+</body>
+</html>

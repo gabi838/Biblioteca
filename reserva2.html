@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservar livro para usuário - Painel Admin</title>
+    <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+    <div class="layout">
+        <aside class="menu-admin" id="menu-lateral-admin"></aside>
+
+        <div class="conteudo-principal">
+            <main class="container">
+                <header>
+                    <h1>Reservar livro para usuário</h1>
+                    <p>Busque a obra no acervo para registrar a reserva do leitor.</p>
+                </header>
+
+                <div class="pesquisa">
+                    <input type="text" id="pesquisa-res-adm" placeholder="⌕ Pesquise pelo título ou autor...">
+                </div>
+
+                <section class="formulario">
+                    <h2>Dados do usuário para reserva</h2>
+
+                    <label>Selecionar usuário cadastrado</label>
+                    <select id="adm-res-usuario"></select>
+
+                    <label>E-mail ou telefone do usuário</label>
+                    <input type="text" id="adm-res-contato" readonly>
+
+                    <label>Livro escolhido</label>
+                    <select id="adm-res-livro"></select>
+
+                    <button type="button" id="btn-adm-registrar-reserva">Registrar reserva</button>
+
+                    <p class="aviso">
+                        Reserva registrada diretamente pelo painel administrativo e sincronizada com a conta do leitor.
+                    </p>
+                </section>
+            </main>
+
+            <footer class="rodape">
+                <strong>Biblioteca Municipal de Pará de Minas</strong>
+                <p>Conhecimento, cultura e cidadania.</p>
+            </footer>
+        </div>
+    </div>
+
+    <script src="sistema.js"></script>
+    <script>
+      exigirLogin("admin");
+      renderizarMenuLateral("#menu-lateral-admin", "reserva2.html", true);
+
+      const selUser = document.getElementById("adm-res-usuario");
+      const inpContato = document.getElementById("adm-res-contato");
+      const selLivro = document.getElementById("adm-res-livro");
+
+      function carregarUsuariosSelect() {
+        const leitores = getUsuarios().filter(u => u.cargo !== "admin");
+        selUser.innerHTML = leitores.map(u => `<option value="${u.usuario}">${u.nome} (${u.usuario})</option>`).join("");
+        atualizarContatoUsuario();
+      }
+
+      function atualizarContatoUsuario() {
+        const u = getUsuarios().find(item => item.usuario === selUser.value);
+        inpContato.value = u ? (u.email || u.celular || "") : "";
+      }
+
+      function carregarLivrosSelect(filtro = "") {
+        const livros = getLivros().filter(l =>
+          !filtro ||
+          l.titulo.toLowerCase().includes(filtro.toLowerCase()) ||
+          l.autor.toLowerCase().includes(filtro.toLowerCase())
+        );
+        selLivro.innerHTML = '<option value="">Selecione o livro desejado...</option>' +
+          livros.map(l => `<option value="${l.id}">${l.titulo} — ${l.autor}</option>`).join("");
+      }
+
+      selUser.addEventListener("change", atualizarContatoUsuario);
+      document.getElementById("pesquisa-res-adm").addEventListener("input", e => carregarLivrosSelect(e.target.value));
+
+      document.getElementById("btn-adm-registrar-reserva").addEventListener("click", () => {
+        const u = getUsuarios().find(item => item.usuario === selUser.value);
+        const livroId = selLivro.value;
+        if (!u || !livroId) {
+          alert("Selecione o usuário e o livro desejado.");
+          return;
+        }
+
+        const res = registrarReserva({
+          usuarioLogin: u.usuario,
+          usuarioNome: u.nome,
+          usuarioContato: u.email || u.celular,
+          livroId
+        });
+
+        if (res.ok) {
+          alert(`Reserva de "${res.reserva.livroTitulo}" registrada para ${u.nome}!`);
+          selLivro.value = "";
+        }
+      });
+
+      carregarUsuariosSelect();
+      carregarLivrosSelect();
+    </script>
+</body>
+</html>

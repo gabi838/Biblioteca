@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reserva de livros</title>
+    <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+    <div class="layout">
+
+        <!-- MENU LATERAL -->
+        <aside class="menu-admin" id="menu-lateral-usuario"></aside>
+
+        <!-- CONTEÚDO PRINCIPAL + RODAPÉ -->
+        <div class="conteudo-principal">
+            <main class="container">
+                <header>
+                    <h1>Reserve seu livro!</h1>
+                    <p>Escolha sua próxima leitura e faça sua reserva.</p>
+                </header>
+
+                <div class="pesquisa">
+                    <input type="text" id="pesquisa-reserva" placeholder="⌕ Pesquise pelo título ou autor...">
+                </div>
+
+                <section class="formulario">
+                    <h2>Dados para realizar a reserva</h2>
+
+                    <label>Nome completo</label>
+                    <input type="text" id="res-nome" readonly>
+
+                    <label>E-mail ou telefone</label>
+                    <input type="text" id="res-contato" readonly>
+
+                    <label>Livro escolhido</label>
+                    <select id="res-livro">
+                        <option value="">Selecione o livro desejado...</option>
+                    </select>
+
+                    <button type="button" id="btn-solicitar-reserva">Solicitar reserva</button>
+
+                    <p class="aviso">
+                        A reserva fica registrada imediatamente e visível para a equipe da biblioteca.
+                    </p>
+                </section>
+
+                <section class="lista-resultados-painel">
+                    <h3>Minhas Reservas</h3>
+                    <div id="lista-minhas-reservas"></div>
+                </section>
+            </main>
+
+            <footer class="rodape">
+                <strong>Biblioteca Municipal de Pará de Minas</strong>
+                <p>Conhecimento, cultura e cidadania.</p>
+            </footer>
+        </div>
+
+    </div>
+
+    <script src="sistema.js"></script>
+    <script>
+      const userLogado = exigirLogin("usuario");
+      renderizarMenuLateral("#menu-lateral-usuario", "reserva.html", false);
+
+      if (userLogado) {
+        document.getElementById("res-nome").value = userLogado.nome;
+        document.getElementById("res-contato").value = userLogado.email || userLogado.celular || "";
+      }
+
+      function popularSelectLivros(filtro = "") {
+        const sel = document.getElementById("res-livro");
+        const livros = getLivros().filter(l =>
+          !filtro ||
+          l.titulo.toLowerCase().includes(filtro.toLowerCase()) ||
+          l.autor.toLowerCase().includes(filtro.toLowerCase())
+        );
+
+        sel.innerHTML = '<option value="">Selecione o livro desejado...</option>' +
+          livros.map(l => `<option value="${l.id}">${l.titulo} — ${l.autor} (${l.disponivel ? 'Disponível' : 'Emprestado'})</option>`).join("");
+      }
+
+      function renderizarMinhasReservas() {
+        const container = document.getElementById("lista-minhas-reservas");
+        const minhas = getReservas().filter(r =>
+          r.usuarioLogin.toLowerCase() === userLogado.usuario.toLowerCase() ||
+          r.usuarioNome.toLowerCase() === userLogado.nome.toLowerCase()
+        );
+
+        if (minhas.length === 0) {
+          container.innerHTML = '<div class="card-dinamico"><p>Você ainda não possui reservas registradas.</p></div>';
+          return;
+        }
+
+        container.innerHTML = minhas.map(r => {
+          const cor = r.status === "Concluída" ? "badge-verde" : (r.status === "Cancelada" ? "badge-vermelho" : "badge-azul");
+          return `
+            <div class="card-dinamico">
+              <h4>${r.livroTitulo}</h4>
+              <p><strong>Autor:</strong> ${r.livroAutor}</p>
+              <p><strong>Data da reserva:</strong> ${formatarDataBR(r.dataReserva)}</p>
+              <span class="badge-status ${cor}">${r.status}</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("pesquisa-reserva").addEventListener("input", e => {
+        popularSelectLivros(e.target.value);
+      });
+
+      document.getElementById("btn-solicitar-reserva").addEventListener("click", () => {
+        const livroId = document.getElementById("res-livro").value;
+        if (!livroId) {
+          alert("Selecione um livro para reservar.");
+          return;
+        }
+
+        const res = registrarReserva({
+          usuarioLogin: userLogado.usuario,
+          usuarioNome: userLogado.nome,
+          usuarioContato: userLogado.email || userLogado.celular,
+          livroId
+        });
+
+        if (res.ok) {
+          alert(`Reserva de "${res.reserva.livroTitulo}" realizada com sucesso!`);
+          document.getElementById("res-livro").value = "";
+          renderizarMinhasReservas();
+        }
+      });
+
+      popularSelectLivros();
+      renderizarMinhasReservas();
+    </script>
+</body>
+</html>

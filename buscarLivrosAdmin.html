@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buscar Livros - Painel Admin</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+  <div class="sistema-wrapper">
+    <aside class="menu-lateral" id="menu-lateral-admin"></aside>
+
+    <main class="area-catalogo">
+      <header class="barra-superior">
+        <div class="cabecalho-titulo">
+          <h1>Acervo da Biblioteca (Visão Administrativa)</h1>
+          <p>Consulte a disponibilidade ou registre empréstimos para leitores</p>
+        </div>
+
+        <div class="box-usuario">
+          <span>ADMINISTRADORA</span>
+          <img src="img2.png" width="50" height="45" alt="Avatar">
+        </div>
+      </header>
+
+      <div style="width:100%; max-width:1050px; margin-bottom:24px;">
+        <input type="text" id="campo-busca-admin" placeholder="⌕ Pesquisar livro por título, autor ou leitor..."
+          style="width:100%; height:42px; border-radius:12px; border:1px solid #94a3b8; padding:0 16px; font-size:15px; outline:none;">
+      </div>
+
+      <section id="catalogo-grid-admin" class="grade-catalogo"></section>
+
+      <footer class="rodape">
+        <strong>Biblioteca Municipal de Pará de Minas</strong>
+        <p>Conhecimento, cultura e cidadania.</p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- MODAL ADMIN -->
+  <div id="overlay-livro" class="modal-fundo" onclick="if(event.target.id==='overlay-livro') fecharModal()">
+    <div class="modal-conteudo">
+      <button class="btn-fechar-modal" onclick="fecharModal()">✕</button>
+      <img id="img-modal-livro" src="" alt="Capa">
+      <h3 id="titulo-modal-livro"></h3>
+      <p id="autor-modal-livro"></p>
+
+      <div id="box-status-livro" class="alerta-status"></div>
+
+      <div id="secao-emprestar" class="form-retirada-livro">
+        <label for="select-leitor-emp">Selecionar Leitor:</label>
+        <select id="select-leitor-emp" style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:14px;"></select>
+        <button id="btn-salvar-emprestimo" class="botao-confirmar">Registrar Empréstimo</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="sistema.js"></script>
+  <script>
+    exigirLogin("admin");
+    renderizarMenuLateral("#menu-lateral-admin", "buscarLivrosAdmin.html", true);
+
+    function gerarCapaAlternativa(livro) {
+      const cor = livro.cor || "1e3a8a";
+      return "https://dummyimage.com/240x360/" + cor + "/ffffff.png&text=" + encodeURIComponent(livro.titulo);
+    }
+
+    function carregarVitrineAdmin(filtro = "") {
+      const acervo = getLivros();
+      const container = document.getElementById("catalogo-grid-admin");
+      container.innerHTML = "";
+
+      const termo = filtro.trim().toLowerCase();
+      const filtrados = acervo.filter(l =>
+        !termo ||
+        l.titulo.toLowerCase().includes(termo) ||
+        l.autor.toLowerCase().includes(termo) ||
+        (l.emprestadoPara && l.emprestadoPara.toLowerCase().includes(termo))
+      );
+
+      filtrados.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "item-livro";
+        card.onclick = () => abrirModalAdmin(item.id);
+
+        const labelStatus = item.disponivel ? "Disponível" : "Indisponível";
+        const corStatus = item.disponivel ? "etiqueta-verde" : "etiqueta-vermelha";
+        const filtroCapa = item.disponivel ? "" : "capa-indisponivel";
+        const capaReserva = gerarCapaAlternativa(item);
+        const capaSrc = item.capa || capaReserva;
+
+        card.innerHTML = `
+          <div class="box-capa ${filtroCapa}" style="background-color: #${item.cor || '1e3a8a'};">
+            <div class="capa-texto-fundo">
+              <strong>${item.titulo}</strong>
+              <span>${item.autor}</span>
+            </div>
+            <img src="${capaSrc}" alt="${item.titulo}" onload="if(this.naturalWidth <= 1) this.src='${capaReserva}'" onerror="this.src='${capaReserva}'">
+            <span class="etiqueta-status ${corStatus}">${labelStatus}</span>
+          </div>
+          <p class="titulo-item-livro" title="${item.titulo}">${item.titulo}</p>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    document.getElementById("campo-busca-admin").addEventListener("input", e => carregarVitrineAdmin(e.target.value));
+
+    function abrirModalAdmin(id) {
+      const livro = getLivros().find(l => l.id === id);
+      if (!livro) return;
+
+      const capaReserva = gerarCapaAlternativa(livro);
+      const img = document.getElementById("img-modal-livro");
+      img.src = livro.capa || capaReserva;
+      img.onerror = () => { img.src = capaReserva; };
+
+      document.getElementById("titulo-modal-livro").innerText = livro.titulo;
+      document.getElementById("autor-modal-livro").innerText = livro.autor;
+
+      const statusEl = document.getElementById("box-status-livro");
+      const formEl = document.getElementById("secao-emprestar");
+
+      if (livro.disponivel) {
+        statusEl.className = "alerta-status alerta-ok";
+        statusEl.innerHTML = "✅ <strong>Disponível</strong>";
+        formEl.style.display = "block";
+
+        const leitores = getUsuarios().filter(u => u.cargo !== "admin");
+        const sel = document.getElementById("select-leitor-emp");
+        sel.innerHTML = leitores.map(u => `<option value="${u.usuario}">${u.nome} (${u.usuario})</option>`).join("");
+
+        document.getElementById("btn-salvar-emprestimo").onclick = () => {
+          const usr = leitores.find(u => u.usuario === sel.value);
+          if (!usr) return;
+          const res = registrarNovoEmprestimo({
+            usuarioLogin: usr.usuario,
+            usuarioNome: usr.nome,
+            usuarioContato: usr.email || usr.celular,
+            livroId: livro.id
+          });
+          if (res.ok) {
+            alert(`Empréstimo registrado para ${usr.nome}!`);
+            fecharModal();
+            carregarVitrineAdmin();
+          }
+        };
+      } else {
+        statusEl.className = "alerta-status alerta-erro";
+        statusEl.innerHTML = `❌ <strong>Emprestado para:</strong> ${livro.emprestadoPara}`;
+        formEl.style.display = "none";
+      }
+
+      document.getElementById("overlay-livro").classList.add("aberto");
+    }
+
+    function fecharModal() {
+      document.getElementById("overlay-livro").classList.remove("aberto");
+    }
+
+    carregarVitrineAdmin();
+  </script>
+</body>
+</html>
